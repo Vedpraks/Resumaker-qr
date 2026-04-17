@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Maker & QR Generator | Professional Resume Builder</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #e63946;
+            --secondary: #f1faee;
+            --accent: #a8dadc;
+            --dark: #1d3557;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --success: #2a9d8f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .logo i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        nav a:hover {
+            color: var(--primary);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+        }
+        
+        .user-info i {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+        
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #c1121f;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, var(--primary), #c1121f);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+        
+        .hero h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            opacity: 0.9;
+        }
+        
+        /* Template Gallery */
+        .templates-section {
+            padding: 3rem 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 3rem;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 2rem;
+            color: var(--dark);
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+            margin: 0.5rem auto;
+            border-radius: 2px;
+        }
+        
+        .template-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .template-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .template-preview {
+            height: 350px;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .template-bg {
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .template-bg::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+        
+        .template-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+        
+        .template-content i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .template-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: white;
+        }
+        
+        .template-content p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .template-info {
+            padding: 1.2rem;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .template-info h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+        
+        .template-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Resume Builder */
+        .builder-section {
+            display: none;
+            padding: 3rem 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 3rem;
+        }
+        
+        .app-container {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .form-section {
+            flex: 1;
+            background: var(--light);
+            border-radius: 12px;
+            padding: 1.5rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .preview-section {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-title {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.2);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .resume-preview {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 1.5rem;
+            background: white;
+            overflow-y: auto;
+            max-height: 70vh;
+        }
+        
+        /* PDF Print Styles - Proper Formatting */
+        .resume-template {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            line-height: 1.5;
+            color: #333;
+        }
+        
+        .resume-template h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        .resume-template h2 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--primary);
+            color: var(--dark);
+        }
+        
+        .resume-template h3 {
+            font-size: 16px;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+        
+        .resume-template p {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .resume-contact {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            justify-content: space-between;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #21867a;
+        }
+        
+        .btn-secondary {
+            background: var(--gray);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .download-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+        
+        .qr-section {
+            text-align: center;
+        }
+        
+        #qrCode {
+            margin: 0.5rem auto;
+            display: inline-block;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .footer-column h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: var(--accent);
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+        
+        .social-links a:hover {
+            background: var(--primary);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-header h2 {
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        /* Contact Page */
+        .contact-section {
+            padding: 3rem 0;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 3rem;
+        }
+        
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+        
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .contact-item i {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-top: 0.2rem;
+        }
+        
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .footer-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .hero h2 {
+                font-size: 2rem;
+            }
+            
+            .template-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .footer-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .template-gallery {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .auth-buttons .btn {
+                width: 100%;
+            }
+        }
+        
+        /* Print Styles for PDF */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .form-section, header, footer, .action-buttons, .download-section, .hero, .templates-section, .contact-section, .qr-section, .auth-buttons, nav {
+                display: none !important;
+            }
+            .builder-section, .preview-section, .resume-preview {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+            .resume-template {
+                width: 100%;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo">
+                <i class="fas fa-file-alt"></i>
+                <h1>Resume Maker & QR Generator</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link" data-page="home"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="templates"><i class="fas fa-images"></i> Templates</a></li>
+                    <li><a href="#" class="nav-link" data-page="contact"><i class="fas fa-envelope"></i> Contact</a></li>
+                </ul>
+            </nav>
+            <div class="auth-buttons" id="authButtons">
+                <!-- This will be populated by JavaScript -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Home Section -->
+    <section class="hero" id="homeSection">
+        <div class="container">
+            <h2>Create Professional Resume & Generate QR Code</h2>
+            <p>Choose from 20+ professionally designed templates. Customize, download as PDF, and share with QR code that opens this website.</p>
+            <button class="btn btn-primary" id="getStartedBtn"><i class="fas fa-rocket"></i> Get Started Now</button>
+        </div>
+    </section>
+
+    <!-- Template Gallery -->
+    <section class="templates-section" id="templatesSection">
+        <div class="container">
+            <h2 class="section-title">Choose Your Resume Template</h2>
+            <div class="template-gallery" id="templateGallery">
+                <!-- Templates will be generated by JavaScript -->
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-primary" id="loadMoreTemplates"><i class="fas fa-plus"></i> Load More Templates</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resume Builder -->
+    <section class="builder-section" id="builderSection">
+        <div class="container">
+            <h2 class="section-title">Build Your Resume</h2>
+            <div class="app-container">
+                <section class="form-section">
+                    <h3 class="form-title">Personal Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" placeholder="Ved Prakash">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="jobTitle">Professional Title</label>
+                        <input type="text" id="jobTitle" placeholder="Software Engineer">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" placeholder="ved639343@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <input type="tel" id="phone" placeholder="+91 6393430187">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" placeholder="knapur, uttar pradesh">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="linkedin">LinkedIn (Optional)</label>
+                        <input type="text" id="linkedin" placeholder="linkedin.com/in/johndoe">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="portfolio">Portfolio/Website (Optional)</label>
+                        <input type="text" id="portfolio" placeholder="vshalverma.dev">
+                    </div>
+                    
+                    <h3 class="form-title">Professional Summary</h3>
+                    
+                    <div class="form-group">
+                        <label for="summary">Summary</label>
+                        <textarea id="summary" placeholder="Experienced professional with expertise in..."></textarea>
+                    </div>
+                    
+                    <h3 class="form-title">Work Experience</h3>
+                    
+                    <div class="form-group">
+                        <label for="experience">Experience Details</label>
+                        <textarea id="experience" placeholder="Company Name, Position, Dates, Responsibilities..."></textarea>
+                        <small>Enter each experience on a new line. Format: Company | Position | Start Date - End Date | Description</small>
+                    </div>
+                    
+                    <h3 class="form-title">Education</h3>
+                    
+                    <div class="form-group">
+                        <label for="education">Education Details</label>
+                        <textarea id="education" placeholder="University Name, Degree, Dates..."></textarea>
+                        <small>Enter each education entry on a new line. Format: Institution | Degree | Start Date - End Date</small>
+                    </div>
+                    
+                    <h3 class="form-title">Skills</h3>
+                    
+                    <div class="form-group">
+                        <label for="skills">Skills (comma separated)</label>
+                        <input type="text" id="skills" placeholder="JavaScript, React, Node.js, Python">
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="backToTemplatesBtn"><i class="fas fa-arrow-left"></i> Back to Templates</button>
+                        <button class="btn btn-primary" id="previewBtn"><i class="fas fa-sync-alt"></i> Update Preview</button>
+                    </div>
+                </section>
+                
+                <section class="preview-section">
+                    <h3 class="form-title">Resume Preview</h3>
+                    
+                    <div class="resume-preview">
+                        <div class="resume-template" id="resumeTemplate">
+                            <!-- Resume content will be generated by JavaScript -->
+                        </div>
+                    </div>
+                    
+                    <div class="download-section">
+                        <div class="qr-section">
+                            <p>Scan QR to open Resume Maker & QR Generator</p>
+                            <div id="qrCode"></div>
+                        </div>
+                        <button class="btn btn-success" id="downloadBtn"><i class="fas fa-download"></i> Download PDF</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contactSection" style="display: none;">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <h3>Our Location</h3>
+                            <p>kanpur, uttar pradesh</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <div>
+                            <h3>Phone Number</h3>
+                            <p>+91 6393430187</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <div>
+                            <h3>Email Address</h3>
+                            <p>ved639343gmail.com</p>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <h3>Working Hours</h3>
+                            <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form">
+                    <div class="form-group">
+                        <label for="contactName">Your Name</label>
+                        <input type="text" id="contactName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Your Email</label>
+                        <input type="email" id="contactEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactSubject">Subject</label>
+                        <input type="text" id="contactSubject" placeholder="Enter subject">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactMessage">Message</label>
+                        <textarea id="contactMessage" placeholder="Enter your message" rows="5"></textarea>
+                    </div>
+                    <button class="btn btn-primary" id="sendMessageBtn"><i class="fas fa-paper-plane"></i> Send Message</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-container">
+                <div class="footer-column">
+                    <h3>Resume Maker & QR Generator</h3>
+                    <p>Create professional resumes in minutes with our easy-to-use builder. Download as PDF and share with QR codes.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#" class="nav-link" data-page="home">Home</a></li>
+                        <li><a href="#" class="nav-link" data-page="templates">Templates</a></li>
+                        <li><a href="#" class="nav-link" data-page="contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">Resume Tips</a></li>
+                        <li><a href="#">Cover Letter Examples</a></li>
+                        <li><a href="#">Interview Tips</a></li>
+                        <li><a href="#">Career Advice</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="https://www.linkedin.com/in/ved-praksh-6879582bb?utm_source=share_via&utm_content=profile&utm_medium=member_android">Help Center</a></li>
+                        <li><a href="#">FAQs</a></li>
+                        <li><a href="https://www.linkedin.com/in/ved-praksh-6879582bb?utm_source=share_via&utm_content=profile&utm_medium=member_android" class="nav-link" data-page="contact">Contact Us</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2026 Resume Maker & QR Generator. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Login to Your Account</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-error" id="loginError"></div>
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="Your email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Your password">
+                </div>
+                <div style="text-align: right; margin-bottom: 1rem;">
+                    <a href="#" style="color: var(--primary); text-decoration: none;">Forgot password?</a>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline close-modal">Cancel</button>
+                <button class="btn btn-primary" id="loginSubmitBtn">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create an Account</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-error" id="registerError"></div>
+                <div class="alert alert-success" id="registerSuccess"></div>
+                <div class="form-group">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" placeholder="Your full name">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="Your email">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" placeholder="Create a password">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirm Password</label>
+                    <input type="password" id="registerConfirmPassword" placeholder="Confirm your password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline close-modal">Cancel</button>
+                <button class="btn btn-primary" id="registerSubmitBtn">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get current website URL for QR code
+            const currentUrl = window.location.href;
+            
+            // User management
+            let currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            let users = JSON.parse(localStorage.getItem('users')) || [];
+            
+            // Template data with background images
+            const templates = [
+                { id: 1, name: "Modern Professional", category: "Professional", bgImage: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+                { id: 2, name: "Classic Executive", category: "Executive", bgImage: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+                { id: 3, name: "Creative Designer", category: "Creative", bgImage: "https://images.unsplash.com/photo-1558655146-9f40138edfeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+                { id: 4, name: "Minimalist", category: "Minimal", bgImage: "https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+                { id: 5, name: "Corporate", category: "Professional", bgImage: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+               
+               
+                { id: 8, name: "Marketing Pro", category: "Marketing", bgImage: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+                { id: 9, name: "Finance Expert", category: "Finance", bgImage: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+                { id: 10, name: "Healthcare", category: "Healthcare", bgImage: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" }
+            ];
+
+            // Initialize UI based on login status
+            function updateAuthUI() {
+                const authButtons = document.getElementById('authButtons');
+                
+                if (currentUser) {
+                    authButtons.innerHTML = `
+                        <div class="user-info">
+                            <i class="fas fa-user-circle"></i>
+                            <span>Hello, ${currentUser.name}</span>
+                        </div>
+                        <button class="btn btn-outline" id="logoutBtn">Logout</button>
+                    `;
+                    
+                    document.getElementById('logoutBtn').addEventListener('click', logout);
+                } else {
+                    authButtons.innerHTML = `
+                        <button class="btn btn-outline" id="loginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+                        <button class="btn btn-primary" id="registerBtn"><i class="fas fa-user-plus"></i> Register</button>
+                    `;
+                    
+                    document.getElementById('loginBtn').addEventListener('click', function() {
+                        document.getElementById('loginModal').style.display = 'flex';
+                    });
+                    
+                    document.getElementById('registerBtn').addEventListener('click', function() {
+                        document.getElementById('registerModal').style.display = 'flex';
+                    });
+                }
+            }
+            
+            // Login function
+            function login(email, password) {
+                const user = users.find(u => u.email === email && u.password === password);
+                
+                if (user) {
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    updateAuthUI();
+                    closeAllModals();
+                    showAlert('Login successful!', 'success');
+                } else {
+                    showAlert('Invalid email or password!', 'error', 'loginError');
+                }
+            }
+            
+            // Register function
+            function register(name, email, password, confirmPassword) {
+                if (password !== confirmPassword) {
+                    showAlert('Passwords do not match!', 'error', 'registerError');
+                    return;
+                }
+                
+                if (users.find(u => u.email === email)) {
+                    showAlert('User with this email already exists!', 'error', 'registerError');
+                    return;
+                }
+                
+                const newUser = {
+                    id: Date.now(),
+                    name: name,
+                    email: email,
+                    password: password
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                showAlert('Registration successful! You can now login.', 'success', 'registerSuccess');
+                
+                document.getElementById('registerName').value = '';
+                document.getElementById('registerEmail').value = '';
+                document.getElementById('registerPassword').value = '';
+                document.getElementById('registerConfirmPassword').value = '';
+                
+                setTimeout(() => {
+                    closeAllModals();
+                    document.getElementById('loginModal').style.display = 'flex';
+                }, 2000);
+            }
+            
+            // Logout function
+            function logout() {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                updateAuthUI();
+                showAlert('You have been logged out.', 'success');
+            }
+            
+            // Show alert function
+            function showAlert(message, type, elementId = null) {
+                if (elementId) {
+                    const alertElement = document.getElementById(elementId);
+                    alertElement.textContent = message;
+                    alertElement.className = `alert alert-${type}`;
+                    alertElement.style.display = 'block';
+                } else {
+                    const alertElement = document.createElement('div');
+                    alertElement.className = `alert alert-${type}`;
+                    alertElement.textContent = message;
+                    alertElement.style.position = 'fixed';
+                    alertElement.style.top = '20px';
+                    alertElement.style.right = '20px';
+                    alertElement.style.zIndex = '10000';
+                    alertElement.style.minWidth = '300px';
+                    
+                    document.body.appendChild(alertElement);
+                    
+                    setTimeout(() => {
+                        alertElement.remove();
+                    }, 3000);
+                }
+            }
+            
+            // Close all modals
+            function closeAllModals() {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+            
+            // Generate template gallery
+            const templateGallery = document.getElementById('templateGallery');
+            let visibleTemplates = 10;
+            
+            function renderTemplates() {
+                templateGallery.innerHTML = '';
+                for (let i = 0; i < Math.min(visibleTemplates, templates.length); i++) {
+                    const template = templates[i];
+                    const templateCard = document.createElement('div');
+                    templateCard.className = 'template-card';
+                    templateCard.setAttribute('data-template', template.id);
+                    
+                    templateCard.innerHTML = `
+                        <div class="template-preview">
+                            <div class="template-bg" style="background-image: url('${template.bgImage}')">
+                                <div class="template-content">
+                                    <i class="fas fa-file-alt"></i>
+                                    <h3>${template.name}</h3>
+                                    <p>${template.category}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="template-info">
+                            <h3>${template.name}</h3>
+                            <p>${template.category}</p>
+                            <button class="btn btn-primary" style="margin-top: 10px; width: 100%;" data-template="${template.id}">
+                                <i class="fas fa-edit"></i> Use This Template
+                            </button>
+                        </div>
+                    `;
+                    
+                    templateGallery.appendChild(templateCard);
+                }
+                
+                document.querySelectorAll('.template-card button').forEach(button => {
+                    button.addEventListener('click', function() {
+                        if (!currentUser) {
+                            showAlert('Please login to create a resume!', 'error');
+                            document.getElementById('loginModal').style.display = 'flex';
+                            return;
+                        }
+                        const templateId = this.getAttribute('data-template');
+                        selectTemplate(templateId);
+                    });
+                });
+            }
+            
+            // Load more templates
+            document.getElementById('loadMoreTemplates').addEventListener('click', function() {
+                visibleTemplates += 10;
+                if (visibleTemplates >= templates.length) {
+                    this.style.display = 'none';
+                }
+                renderTemplates();
+            });
+            
+            // Template selection
+            function selectTemplate(templateId) {
+                document.getElementById('templatesSection').style.display = 'none';
+                document.getElementById('builderSection').style.display = 'block';
+                updatePreview();
+            }
+            
+            // Back to templates
+            document.getElementById('backToTemplatesBtn').addEventListener('click', function() {
+                document.getElementById('templatesSection').style.display = 'block';
+                document.getElementById('builderSection').style.display = 'none';
+            });
+            
+            // Get started button
+            document.getElementById('getStartedBtn').addEventListener('click', function() {
+                if (!currentUser) {
+                    showAlert('Please login to create a resume!', 'error');
+                    document.getElementById('loginModal').style.display = 'flex';
+                    return;
+                }
+                document.getElementById('templatesSection').scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            // Modal functionality
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
+            const closeButtons = document.querySelectorAll('.close-modal');
+            
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    closeAllModals();
+                });
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target === loginModal) {
+                    closeAllModals();
+                }
+                if (event.target === registerModal) {
+                    closeAllModals();
+                }
+            });
+            
+            // Login form submission
+            document.getElementById('loginSubmitBtn').addEventListener('click', function() {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                if (!email || !password) {
+                    showAlert('Please fill in all fields!', 'error', 'loginError');
+                    return;
+                }
+                login(email, password);
+            });
+            
+            // Register form submission
+            document.getElementById('registerSubmitBtn').addEventListener('click', function() {
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerConfirmPassword').value;
+                
+                if (!name || !email || !password || !confirmPassword) {
+                    showAlert('Please fill in all fields!', 'error', 'registerError');
+                    return;
+                }
+                register(name, email, password, confirmPassword);
+            });
+            
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    
+                    document.getElementById('homeSection').style.display = 'none';
+                    document.getElementById('templatesSection').style.display = 'none';
+                    document.getElementById('builderSection').style.display = 'none';
+                    document.getElementById('contactSection').style.display = 'none';
+                    
+                    if (page === 'home') {
+                        document.getElementById('homeSection').style.display = 'block';
+                    } else if (page === 'templates') {
+                        document.getElementById('templatesSection').style.display = 'block';
+                    } else if (page === 'contact') {
+                        document.getElementById('contactSection').style.display = 'block';
+                    }
+                });
+            });
+            
+            // Contact form submission
+            document.getElementById('sendMessageBtn').addEventListener('click', function() {
+                const name = document.getElementById('contactName').value;
+                const email = document.getElementById('contactEmail').value;
+                const subject = document.getElementById('contactSubject').value;
+                const message = document.getElementById('contactMessage').value;
+                
+                if (!name || !email || !subject || !message) {
+                    showAlert('Please fill in all fields!', 'error');
+                    return;
+                }
+                showAlert('Message sent successfully! We will get back to you soon.', 'success');
+                document.getElementById('contactName').value = '';
+                document.getElementById('contactEmail').value = '';
+                document.getElementById('contactSubject').value = '';
+                document.getElementById('contactMessage').value = '';
+            });
+            
+            // Update preview button
+            document.getElementById('previewBtn').addEventListener('click', updatePreview);
+            
+            // Download PDF button
+            document.getElementById('downloadBtn').addEventListener('click', generatePDF);
+            
+            // Initial setup
+            updateAuthUI();
+            renderTemplates();
+            
+            function updatePreview() {
+                const fullName = document.getElementById('fullName').value || 'Ved prakash';
+                const jobTitle = document.getElementById('jobTitle').value || 'Software Engineer';
+                const email = document.getElementById('email').value || 'ved639343@example.com';
+                const phone = document.getElementById('phone').value || '+91 6393430187';
+                const location = document.getElementById('location').value || 'knapur, uttar pradesh';
+                const linkedin = document.getElementById('linkedin').value;
+                const portfolio = document.getElementById('portfolio').value;
+                const summary = document.getElementById('summary').value || 'Experienced software engineer with 1+ years in web development. Specialized in JavaScript frameworks and cloud technologies.';
+                const experience = document.getElementById('experience').value;
+                const education = document.getElementById('education').value;
+                const skills = document.getElementById('skills').value || 'JavaScript, React, Node.js, Python, HTML/CSS';
+                
+                const resumeTemplate = document.getElementById('resumeTemplate');
+                
+                let experienceHTML = '';
+                if (experience) {
+                    const experienceItems = experience.split('\n').filter(item => item.trim() !== '');
+                    experienceItems.forEach(item => {
+                        const parts = item.split('|').map(part => part.trim());
+                        if (parts.length >= 3) {
+                            experienceHTML += `
+                                <div style="margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <strong style="font-size: 15px;">${parts[1]}</strong>
+                                        <span style="color: #666; font-size: 13px;">${parts[2]}</span>
+                                    </div>
+                                    <div style="font-style: italic; margin-bottom: 5px; color: var(--primary);">${parts[0]}</div>
+                                    ${parts[3] ? `<p style="font-size: 14px;">${parts[3]}</p>` : ''}
+                                </div>
+                            `;
+                        }
+                    });
+                } else {
+                    experienceHTML = `
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <strong>Senior Developer</strong>
+                                <span style="color: #666;">2020 - Present</span>
+                            </div>
+                            <div style="font-style: italic; margin-bottom: 5px; color: var(--primary);">Tech Solutions Inc.</div>
+                            <p>Lead development of web applications using React and Node.js.</p>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <strong>Web Developer</strong>
+                                <span style="color: #666;">2018 - 2020</span>
+                            </div>
+                            <div style="font-style: italic; margin-bottom: 5px; color: var(--primary);">Digital Creations LLC</div>
+                            <p>Developed and maintained client websites.</p>
+                        </div>
+                    `;
+                }
+                
+                let educationHTML = '';
+                if (education) {
+                    const educationItems = education.split('\n').filter(item => item.trim() !== '');
+                    educationItems.forEach(item => {
+                        const parts = item.split('|').map(part => part.trim());
+                        if (parts.length >= 3) {
+                            educationHTML += `
+                                <div style="margin-bottom: 15px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <strong>${parts[1]}</strong>
+                                        <span style="color: #666;">${parts[2]}</span>
+                                    </div>
+                                    <div style="font-style: italic; color: var(--primary);">${parts[0]}</div>
+                                </div>
+                            `;
+                        }
+                    });
+                } else {
+                    educationHTML = `
+                        <div style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                <strong>Bachelor of Science in Computer Science</strong>
+                                <span style="color: #666;">2014 - 2018</span>
+                            </div>
+                            <div style="font-style: italic; color: var(--primary);">University of Technology</div>
+                        </div>
+                    `;
+                }
+                
+                let skillsHTML = '';
+                const skillsArray = skills.split(',').map(skill => skill.trim());
+                skillsArray.forEach(skill => {
+                    skillsHTML += `<span style="background: #e63946; color: white; padding: 5px 12px; border-radius: 20px; font-size: 13px; display: inline-block; margin: 5px 5px 0 0;">${skill}</span>`;
+                });
+                
+                const contactInfo = [email, phone, location];
+                if (linkedin) contactInfo.push(linkedin);
+                if (portfolio) contactInfo.push(portfolio);
+                
+                let contactHTML = '';
+                contactInfo.forEach(info => {
+                    contactHTML += `<span style="margin: 0 10px;">${info}</span>`;
+                });
+                
+                resumeTemplate.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 3px solid #e63946;">
+                        <h1 style="font-size: 28px; margin-bottom: 8px; color: #e63946;">${fullName}</h1>
+                        <p style="font-size: 18px; color: #333; margin-bottom: 10px;">${jobTitle}</p>
+                        <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #666;">
+                            ${contactHTML}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; color: #e63946; margin-bottom: 12px; border-bottom: 2px solid #e63946; padding-bottom: 5px;">Professional Summary</h2>
+                        <p style="font-size: 14px; line-height: 1.6;">${summary}</p>
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; color: #e63946; margin-bottom: 12px; border-bottom: 2px solid #e63946; padding-bottom: 5px;">Work Experience</h2>
+                        ${experienceHTML}
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; color: #e63946; margin-bottom: 12px; border-bottom: 2px solid #e63946; padding-bottom: 5px;">Education</h2>
+                        ${educationHTML}
+                    </div>
+                    
+                    <div style="margin-bottom: 25px;">
+                        <h2 style="font-size: 18px; color: #e63946; margin-bottom: 12px; border-bottom: 2px solid #e63946; padding-bottom: 5px;">Skills</h2>
+                        <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                            ${skillsHTML}
+                        </div>
+                    </div>
+                `;
+                
+                // Generate QR code with website URL
+                generateQRCode();
+            }
+            
+           function generateQRCode() {
+    const qrContainer = document.getElementById('qrCode');
+    qrContainer.innerHTML = '';
+
+    // FIXED URL (GitHub Pages URL)
+    const websiteUrl = "https://vedpraks.github.io/majorproject/";
+
+    const qr = qrcode(0, 'M');
+    qr.addData(websiteUrl);
+    qr.make();
+
+    // Create QR image
+    const qrImgTag = qr.createImgTag(6);
+
+    // Make QR clickable (click karne par website open)
+    qrContainer.innerHTML = `
+        <a href="${websiteUrl}" target="_blank" title="Click to open website">
+            ${qrImgTag}
+        </a>
+    `;
+
+    // Add download button below QR
+    qrContainer.innerHTML += `
+        <br><br>
+        <button class="btn btn-primary" id="downloadQrBtn">
+            <i class="fas fa-download"></i> Download QR
+        </button>
+    `;
+
+    // Download QR button functionality
+    document.getElementById("downloadQrBtn").addEventListener("click", function () {
+        const qrImg = qrContainer.querySelector("img");
+        const link = document.createElement("a");
+        link.href = qrImg.src;
+        link.download = "ResumeMaker_QR.png";
+        link.click();
+    });
+}
+            function generatePDF() {
+                const { jsPDF } = window.jspdf;
+                
+                // Get the resume element
+                const resumeElement = document.getElementById('resumeTemplate');
+                
+                // Clone the resume element to avoid affecting the original
+                const cloneElement = resumeElement.cloneNode(true);
+                cloneElement.style.width = '800px';
+                cloneElement.style.padding = '40px';
+                cloneElement.style.backgroundColor = 'white';
+                cloneElement.style.position = 'absolute';
+                cloneElement.style.top = '-9999px';
+                cloneElement.style.left = '-9999px';
+                document.body.appendChild(cloneElement);
+                
+                // Use html2canvas to capture the resume
+                html2canvas(cloneElement, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                }).then(canvas => {
+                    // Remove the clone
+                    document.body.removeChild(cloneElement);
+                    
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = 210; // A4 width in mm
+                    const pageHeight = 297; // A4 height in mm
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    
+                    const doc = new jsPDF('p', 'mm', 'a4');
+                    let position = 0;
+                    
+                    doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    
+                    // If content is longer than one page, add more pages
+                    let heightLeft = imgHeight - pageHeight;
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight;
+                        doc.addPage();
+                        doc.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        heightLeft -= pageHeight;
+                    }
+                    
+                    // Save the PDF
+                    doc.save('resume.pdf');
+                    showAlert('Resume downloaded successfully!', 'success');
+                }).catch(error => {
+                    console.error('PDF generation error:', error);
+                    showAlert('Error generating PDF. Please try again.', 'error');
+                });
+            }
+            
+            // Initial preview update
+            updatePreview();
+        });
+    </script>
+</body>
+</html>
